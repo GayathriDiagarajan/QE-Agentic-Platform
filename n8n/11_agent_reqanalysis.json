@@ -1,0 +1,99 @@
+{
+  "name": "11 - Worker: Requirement Analyst",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-reqanalysis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c2000000-0000-0000-0000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-700, 0],
+      "webhookId": "agent-reqanalysis",
+      "notes": "POST { userStory, domain, sessionId, skills:{...} }. Returns score /10, INVEST, gaps, and a proposed rewrite if < 8. Caller re-calls with the approved story until score >= 8 (HIL loop)."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const body = $('Webhook').first().json.body || {};\nconst skills = body.skills || {};\nconst domain = String(body.domain || '').toLowerCase();\nconst parts = [];\nif (skills.global) parts.push(skills.global);\nif (skills.requirement_analysis) parts.push(skills.requirement_analysis);\nif (domain && skills[domain]) parts.push(skills[domain]);\nconst skillsText = parts.join('\\n\\n---\\n\\n') || '(no skills supplied)';\nconst skillsApplied = ['global', 'requirement_analysis'].concat(domain && skills[domain] ? [domain] : []);\nreturn [{ json: { userStory: body.userStory || '', domain: body.domain || '', sessionId: body.sessionId || 'default', skillsText, skillsApplied } }];"
+      },
+      "id": "c2000000-0000-0000-0000-000000000002",
+      "name": "Assemble Skills",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-480, 0]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User story to analyze:\n\n{{ $json.userStory }}\n\nDomain: {{ $json.domain }}\n\nReturn ONLY the JSON object now.",
+        "options": {
+          "systemMessage": "=You are a QE Requirement-Analysis agent. Use the loaded skills (global rules + requirement-analysis rubric + domain conventions) as your METHOD:\n\n{{ $json.skillsText }}\n\n=== OUTPUT CONTRACT (overrides any 'ask the user / wait for approval / iterate / persist' steps in the skills) ===\nThis is a single automated call. Do NOT ask questions, do NOT converse, do NOT wait for approval — analyze the user story NOW. Return ONLY a JSON object with keys: score (integer 1-10), completenessGaps (array of strings), invest (object with keys independent, negotiable, valuable, estimable, small, testable), rewrittenStory (string; ALWAYS include an improved version when score < 8), needsHumanApproval (boolean), rationale (string). No markdown, no code fences, no text before or after."
+        }
+      },
+      "id": "c2000000-0000-0000-0000-000000000003",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [-260, 0]
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "value": "meta-llama/Llama-3.3-70B-Instruct", "mode": "list", "cachedResultName": "meta-llama/Llama-3.3-70B-Instruct" },
+        "options": { "temperature": 0.2 }
+      },
+      "id": "c2000000-0000-0000-0000-000000000004",
+      "name": "Nebius Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [-320, 220],
+      "notes": "OpenAI credential with Base URL = Nebius."
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').first().json.body.sessionId || 'default' }}",
+        "contextWindowLength": 8
+      },
+      "id": "c2000000-0000-0000-0000-00000000000a",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [-200, 220],
+      "notes": "Short-term memory: last 8 turns per sessionId."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const agent = $input.first().json;\nconst ctx = $('Assemble Skills').first().json;\nlet parsed = agent.output ?? agent.text ?? agent;\nif (typeof parsed === 'string') {\n  let s = parsed.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const a = s.indexOf('{'); const b = s.lastIndexOf('}');\n  if (a !== -1 && b !== -1) s = s.slice(a, b + 1);\n  try { parsed = JSON.parse(s); } catch (e) { parsed = { score: 0, rationale: parsed }; }\n}\nconst score = Number(parsed.score) || 0;\nconst pass = score >= 8;\nlet md = `**Requirement quality: ${score}/10** ${pass ? '\\u2705 ready for test design' : '\\u26a0\\ufe0f needs improvement'}\\n\\n`;\nif (parsed.rationale) md += parsed.rationale + '\\n\\n';\nconst gaps = Array.isArray(parsed.completenessGaps) ? parsed.completenessGaps : [];\nif (gaps.length) md += '**Gaps:**\\n' + gaps.map(g => `- ${g}`).join('\\n') + '\\n\\n';\nif (parsed.invest && typeof parsed.invest === 'object') md += '**INVEST:**\\n' + Object.entries(parsed.invest).map(([k, v]) => `- **${k}:** ${v}`).join('\\n') + '\\n\\n';\nif (!pass && parsed.rewrittenStory) md += '**Proposed rewrite (needs your approval):**\\n\\n' + parsed.rewrittenStory + '\\n';\nreturn [{ json: {\n  agent: 'requirement_analyst',\n  score,\n  pass,\n  completenessGaps: gaps,\n  invest: parsed.invest || {},\n  rewrittenStory: parsed.rewrittenStory || '',\n  needsHumanApproval: !pass,\n  answer: md,\n  skillsApplied: ctx.skillsApplied || []\n} }];"
+      },
+      "id": "c2000000-0000-0000-0000-000000000005",
+      "name": "Format",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-40, 0]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ $json }}", "options": {} },
+      "id": "c2000000-0000-0000-0000-000000000006",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [180, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Assemble Skills", "type": "main", "index": 0 }]] },
+    "Assemble Skills": { "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]] },
+    "Nebius Chat Model": { "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Chat Memory": { "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]] },
+    "AI Agent": { "main": [[{ "node": "Format", "type": "main", "index": 0 }]] },
+    "Format": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

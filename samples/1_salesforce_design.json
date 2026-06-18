@@ -1,0 +1,203 @@
+{
+  "scenario": "1_salesforce_design",
+  "request": "Write test cases",
+  "content": "Create a lead from the New button with all mandatory fields and save",
+  "route": {
+    "intent": "design",
+    "domain": "salesforce",
+    "rationale": "Salesforce-specific feature to test",
+    "request": "Write test cases",
+    "content": "Create a lead from the New button with all mandatory fields and save"
+  },
+  "intent": "design",
+  "domain": "salesforce",
+  "design": {
+    "agent": "test_designer",
+    "answer": "Created a test case for creating a lead from the New button with all mandatory fields and save\n\n### TC 7: Create a lead from the New button with all mandatory fields and save\n**Requirement:** REQ-1 \u00b7 **Module:** Lead Management \u00b7 **Domain:** Salesforce\n\n| # | Test Step | Expected Result | Test Data |\n| - | - | - | - |\n| 1 | Enter URL as https://sftest-dev-ed.develop.lightning.force.com/ | User should be able to enter URL |  |\n| 2 | User enters text in text field \"UserName\" as \"ajingabriel@gmail.com.dev\" | User should be able to enter username text in the username text field |  |\n| 3 | User enters text in text field \"Password\" as \"salesforce321\" | User should be able to enter password text in the password text field |  |\n| 4 | User click on the \"Log In button\" | User should be able to click on the \"Log In button\" |  |\n| 5 | Verify the \"Home page\" with text \"Service Setup Home\" | User should be in \"Service Setup Home\" homepage |  |\n| 6 | User click on the \"AppLauncher icon\" | User should be able to click \"App Launchericon\" and display text field for search |  |\n| 7 | User click on the \"Search box text field\" && User enters text in text field \"Search box\" as \"Sales\" | User should be able to enter \"Sales\" in the \"Search text field\" |  |\n| 8 | User click on the \"Sales\" | User should be able to click on sales option |  |\n| 9 | Verify the \"Home page Title\" with text \"Sales\" | User should be on \"Sales\" homepage |  |\n| 10 | User click on the \"Leads tab\" | User should be able to click on the \"Leads tab\" |  |\n| 11 | User click on the \"New Button\" | User should be able to click on the \"New Button\" |  |\n| 12 | Verify the \"New Lead Modal window\" with text \"New Lead\" | User should be able to Verify the \"New Lead Modal window\" with text \"New Lead\" |  |\n| 13 | User click on the \"Salutation Dropdown\" && User click on the \"Mr.\" | User should be able to click on the \"Salutation Dropdown\" and User should be able to click on the \"Mr.\" |  |\n| 14 | User click on the \"First Name Text field\" && User enters text in text field \"First Name\" as \"charlie\" | User should be able to click on the \"First Name Text field\" and User should be able to enters text in text field \"First Name\" as \"charlie\" |  |\n| 15 | User click on the \"Last Name text field\" && User enters text in text field \"Last Name\" as \"chapli\" | User should be able to click on the \"Last Name text field\" and User should be able to enters text in text field \"Last Name\" as \"chapli\" |  |\n| 16 | User click on the \"Company Text field\" && User enters text in text field \"Company\" as \"Atos\" | User should be able to click on the \"Company Text field\" && User should be able to enters text in text field \"Company\" as \"Atos\" |  |\n| 17 | User click on the \"Save Button\" | User should be able to click on the \"Save Button\" |  |\n| 18 | Verify the \"New Lead Pop up\" with text \"Lead \"charlie chapli\" was created.\" | User should be able to Verify the \"New Lead Pop up\" with text \"Lead \"charlie chapli\" was created.\" |  |\n| 19 | End of create a lead flow | END |  |\n\n",
+    "testCases": [
+      {
+        "requirementId": "REQ-1",
+        "testCaseId": "TC 7",
+        "scenario": "Create a lead from the New button with all mandatory fields and save",
+        "module": "Lead Management",
+        "domain": "Salesforce",
+        "steps": [
+          {
+            "step": "Enter URL as https://sftest-dev-ed.develop.lightning.force.com/",
+            "expected": "User should be able to enter URL",
+            "testData": ""
+          },
+          {
+            "step": "User enters text in text field \"UserName\" as \"ajingabriel@gmail.com.dev\"",
+            "expected": "User should be able to enter username text in the username text field",
+            "testData": ""
+          },
+          {
+            "step": "User enters text in text field \"Password\" as \"salesforce321\"",
+            "expected": "User should be able to enter password text in the password text field",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Log In button\"",
+            "expected": "User should be able to click on the \"Log In button\"",
+            "testData": ""
+          },
+          {
+            "step": "Verify the \"Home page\" with text \"Service Setup Home\"",
+            "expected": "User should be in \"Service Setup Home\" homepage",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"AppLauncher icon\"",
+            "expected": "User should be able to click \"App Launchericon\" and display text field for search",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Search box text field\" && User enters text in text field \"Search box\" as \"Sales\"",
+            "expected": "User should be able to enter \"Sales\" in the \"Search text field\"",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Sales\"",
+            "expected": "User should be able to click on sales option",
+            "testData": ""
+          },
+          {
+            "step": "Verify the \"Home page Title\" with text \"Sales\"",
+            "expected": "User should be on \"Sales\" homepage",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Leads tab\"",
+            "expected": "User should be able to click on the \"Leads tab\"",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"New Button\"",
+            "expected": "User should be able to click on the \"New Button\"",
+            "testData": ""
+          },
+          {
+            "step": "Verify the \"New Lead Modal window\" with text \"New Lead\"",
+            "expected": "User should be able to Verify the \"New Lead Modal window\" with text \"New Lead\"",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Salutation Dropdown\" && User click on the \"Mr.\"",
+            "expected": "User should be able to click on the \"Salutation Dropdown\" and User should be able to click on the \"Mr.\"",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"First Name Text field\" && User enters text in text field \"First Name\" as \"charlie\"",
+            "expected": "User should be able to click on the \"First Name Text field\" and User should be able to enters text in text field \"First Name\" as \"charlie\"",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Last Name text field\" && User enters text in text field \"Last Name\" as \"chapli\"",
+            "expected": "User should be able to click on the \"Last Name text field\" and User should be able to enters text in text field \"Last Name\" as \"chapli\"",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Company Text field\" && User enters text in text field \"Company\" as \"Atos\"",
+            "expected": "User should be able to click on the \"Company Text field\" && User should be able to enters text in text field \"Company\" as \"Atos\"",
+            "testData": ""
+          },
+          {
+            "step": "User click on the \"Save Button\"",
+            "expected": "User should be able to click on the \"Save Button\"",
+            "testData": ""
+          },
+          {
+            "step": "Verify the \"New Lead Pop up\" with text \"Lead \"charlie chapli\" was created.\"",
+            "expected": "User should be able to Verify the \"New Lead Pop up\" with text \"Lead \"charlie chapli\" was created.\"",
+            "testData": ""
+          },
+          {
+            "step": "End of create a lead flow",
+            "expected": "END",
+            "testData": ""
+          }
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "rank": 1,
+        "rerankScore": 0.8246,
+        "source": "testcase_tc-5_creata-a-lead-from-new-button-proceed-to-create-lead-yes-sav.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 2,
+        "rerankScore": 0.8236,
+        "source": "testcase_tc-20_create-a-case-related-to-a-lead-with-mandatory-fields-and-sa.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 3,
+        "rerankScore": 0.8225,
+        "source": "testcase_tc-6_creata-a-lead-from-new-button-proceed-to-create-lead-yes-sav.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 4,
+        "rerankScore": 0.8184,
+        "source": "testcase_tc-39_plan-a-task-related-to-a-lead-with-mandatory-fields-and-save.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 5,
+        "rerankScore": 0.8041,
+        "source": "testcase_tc-25_add-a-new-note-related-to-a-lead-with-mandatory-fields-and-s.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 6,
+        "rerankScore": 0.7275,
+        "source": "testcase_tc-3_creata-a-lead-from-leads-tab-dropdown-proceed-to-create-lead.md",
+        "docType": "testcase"
+      }
+    ],
+    "skillsApplied": [
+      "global",
+      "test_design",
+      "salesforce"
+    ],
+    "refused": false
+  },
+  "review": {
+    "agent": "reviewer",
+    "verdict": "needs_revision",
+    "score": 6,
+    "pass": false,
+    "issues": [
+      {
+        "severity": "medium",
+        "area": "format",
+        "detail": "The test case steps are not in the required format. Each step should be in the format 'User [action] on the [element]' or 'Verify the [element] with text [message]'."
+      },
+      {
+        "severity": "medium",
+        "area": "grounding",
+        "detail": "The test case uses specific credentials (username and password) which may not be valid or secure. It's better to use placeholders or generic values for credentials."
+      },
+      {
+        "severity": "low",
+        "area": "clarity",
+        "detail": "Some steps are combined (e.g., step 13 and 14), which makes it harder to read and understand. It's better to break them down into separate steps."
+      },
+      {
+        "severity": "low",
+        "area": "duplication",
+        "detail": "The test case includes steps for logging in and navigating to the Sales page, which may be common steps for other test cases. Consider breaking these out into separate test cases or using a more modular approach."
+      }
+    ],
+    "suggestions": [
+      "Revise the test case to follow the required format.",
+      "Use placeholders or generic values for credentials.",
+      "Break down combined steps into separate steps.",
+      "Consider breaking out common steps into separate test cases or using a more modular approach."
+    ],
+    "answer": "**Review: needs_revision (6/10)** \u26a0\ufe0f\n\n**Issues:**\n- [medium] (format) The test case steps are not in the required format. Each step should be in the format 'User [action] on the [element]' or 'Verify the [element] with text [message]'.\n- [medium] (grounding) The test case uses specific credentials (username and password) which may not be valid or secure. It's better to use placeholders or generic values for credentials.\n- [low] (clarity) Some steps are combined (e.g., step 13 and 14), which makes it harder to read and understand. It's better to break them down into separate steps.\n- [low] (duplication) The test case includes steps for logging in and navigating to the Sales page, which may be common steps for other test cases. Consider breaking these out into separate test cases or using a more modular approach.\n\n**Suggestions:**\n- Revise the test case to follow the required format.\n- Use placeholders or generic values for credentials.\n- Break down combined steps into separate steps.\n- Consider breaking out common steps into separate test cases or using a more modular approach.\n"
+  }
+}

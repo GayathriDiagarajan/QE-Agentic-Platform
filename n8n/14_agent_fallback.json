@@ -1,0 +1,73 @@
+{
+  "name": "14 - Worker: Fallback",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-fallback",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c5000000-0000-0000-0000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-560, 0],
+      "webhookId": "agent-fallback",
+      "notes": "POST { request, content }. Called when the Router returns intent='unknown' (out of QE scope)."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=The user asked: {{ $json.body.request }}\n\nContent: {{ $json.body.content }}\n\nThis is outside QE scope. Respond now.",
+        "options": {
+          "systemMessage": "You are the FALLBACK agent for a QE (quality engineering) assistant. The user's request is OUT OF SCOPE — this system only does two things: (1) analyze/score/improve a requirement or user story, and (2) design test cases grounded on historic ones. Politely tell the user you can't help with their request, state what you CAN do, and ask them to provide a requirement/user story or a feature to test. Keep it to 2-3 short sentences. Plain text, no JSON, no markdown."
+        }
+      },
+      "id": "c5000000-0000-0000-0000-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [-340, 0]
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "value": "Qwen/Qwen2.5-7B-Instruct", "mode": "list", "cachedResultName": "Qwen/Qwen2.5-7B-Instruct" },
+        "options": { "temperature": 0.3 }
+      },
+      "id": "c5000000-0000-0000-0000-000000000003",
+      "name": "Nebius Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [-400, 220],
+      "notes": "OpenAI credential with Base URL = Nebius."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const agent = $input.first().json;\nconst answer = String(agent.output ?? agent.text ?? 'I can only help with requirement analysis or test design. Please share a user story or a feature to test.').trim();\nreturn [{ json: { agent: 'fallback', answer, refused: true } }];"
+      },
+      "id": "c5000000-0000-0000-0000-000000000004",
+      "name": "Format",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-120, 0]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ $json }}", "options": {} },
+      "id": "c5000000-0000-0000-0000-000000000005",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [100, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]] },
+    "Nebius Chat Model": { "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "AI Agent": { "main": [[{ "node": "Format", "type": "main", "index": 0 }]] },
+    "Format": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

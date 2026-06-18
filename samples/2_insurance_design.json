@@ -1,0 +1,182 @@
+{
+  "scenario": "2_insurance_design",
+  "request": "Write test cases",
+  "content": "Full quote for a new commercial property owner customer and view transaction history",
+  "route": {
+    "intent": "design",
+    "domain": "other",
+    "rationale": "clear test case creation request",
+    "request": "Write test cases",
+    "content": "Full quote for a new commercial property owner customer and view transaction history"
+  },
+  "intent": "design",
+  "domain": "other",
+  "design": {
+    "agent": "test_designer",
+    "answer": "Generated test case for full quote for a new commercial property owner customer and view transaction history\n\n### TC_1: Full quote for a new commercial property owner customer and view transaction history\n**Requirement:** REQ-1 \u00b7 **Module:** Commercial Property Owners \u00b7 **Domain:** other\n\n| # | Test Step | Expected Result | Test Data |\n| - | - | - | - |\n| 1 | User click on the \"Login\" button | User should be logged into the application |  |\n| 2 | User select an agency | An agency should be selected |  |\n| 3 | User select a product | Commercial Property Owners product should be selected |  |\n| 4 | User initiate quote for new customer | Quote for a new customer should be initiated |  |\n| 5 | User capture product details | Product details should be captured |  |\n| 6 | User initiate full quote | Full quote for the customer should be initiated |  |\n| 7 | User verify for quotation assumptions | Quotation assumptions should be displayed |  |\n| 8 | User agree all the assumptions | Assumptions should be displayed |  |\n| 9 | User initiate save & Continue | Save & continue should be initiated |  |\n| 10 | User capture customer details | Customer details should be captured |  |\n| 11 | User capture Business details | Business details should be captured |  |\n| 12 | User capture customer requirements | Customer requirements should be captured |  |\n| 13 | User initiate Save | Transaction history page should be displayed with business details |  |\n| 14 | User view transaction history | Transaction history page should be displayed |  |\n| 15 | End of flow |  |  |\n\n",
+    "testCases": [
+      {
+        "requirementId": "REQ-1",
+        "testCaseId": "TC_1",
+        "scenario": "Full quote for a new commercial property owner customer and view transaction history",
+        "module": "Commercial Property Owners",
+        "domain": "other",
+        "steps": [
+          {
+            "step": "User click on the \"Login\" button",
+            "expected": "User should be logged into the application",
+            "testData": ""
+          },
+          {
+            "step": "User select an agency",
+            "expected": "An agency should be selected",
+            "testData": ""
+          },
+          {
+            "step": "User select a product",
+            "expected": "Commercial Property Owners product should be selected",
+            "testData": ""
+          },
+          {
+            "step": "User initiate quote for new customer",
+            "expected": "Quote for a new customer should be initiated",
+            "testData": ""
+          },
+          {
+            "step": "User capture product details",
+            "expected": "Product details should be captured",
+            "testData": ""
+          },
+          {
+            "step": "User initiate full quote",
+            "expected": "Full quote for the customer should be initiated",
+            "testData": ""
+          },
+          {
+            "step": "User verify for quotation assumptions",
+            "expected": "Quotation assumptions should be displayed",
+            "testData": ""
+          },
+          {
+            "step": "User agree all the assumptions",
+            "expected": "Assumptions should be displayed",
+            "testData": ""
+          },
+          {
+            "step": "User initiate save & Continue",
+            "expected": "Save & continue should be initiated",
+            "testData": ""
+          },
+          {
+            "step": "User capture customer details",
+            "expected": "Customer details should be captured",
+            "testData": ""
+          },
+          {
+            "step": "User capture Business details",
+            "expected": "Business details should be captured",
+            "testData": ""
+          },
+          {
+            "step": "User capture customer requirements",
+            "expected": "Customer requirements should be captured",
+            "testData": ""
+          },
+          {
+            "step": "User initiate Save",
+            "expected": "Transaction history page should be displayed with business details",
+            "testData": ""
+          },
+          {
+            "step": "User view transaction history",
+            "expected": "Transaction history page should be displayed",
+            "testData": ""
+          },
+          {
+            "step": "End of flow",
+            "expected": "",
+            "testData": ""
+          }
+        ]
+      }
+    ],
+    "retrieval": [
+      {
+        "rank": 1,
+        "rerankScore": 0.8574,
+        "source": "testcase_ur-fq-cpo-tc-04_for-a-new-customer-verify-that-transaction-history-page-is-d.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 2,
+        "rerankScore": 0.851,
+        "source": "testcase_ur-fq-cpo-tc-151_for-a-new-customer-verify-that-transaction-history-page-is-d.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 3,
+        "rerankScore": 0.8474,
+        "source": "testcase_ur-fq-cpo-tc-02_for-a-new-customer-verify-that-transaction-history-page-is-d.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 4,
+        "rerankScore": 0.7948,
+        "source": "testcase_ur-fq-cpo-tc-158_for-an-existing-customer-verify-that-transaction-history-pag.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 5,
+        "rerankScore": 0.7891,
+        "source": "testcase_ur-fq-cpo-tc-156_for-an-existing-customer-verify-that-transaction-history-pag.md",
+        "docType": "testcase"
+      },
+      {
+        "rank": 6,
+        "rerankScore": 0.7879,
+        "source": "testcase_ur-fq-cpo-tc-190_for-an-existing-customer-verify-that-transaction-history-pag.md",
+        "docType": "testcase"
+      }
+    ],
+    "skillsApplied": [
+      "global",
+      "test_design"
+    ],
+    "refused": false
+  },
+  "review": {
+    "agent": "reviewer",
+    "verdict": "needs_revision",
+    "score": 6,
+    "pass": false,
+    "issues": [
+      {
+        "severity": "medium",
+        "area": "grounding",
+        "detail": "The test case includes steps that seem to be invented (e.g., 'User agree all the assumptions') rather than being grounded in retrieved historic test cases or the provided requirement."
+      },
+      {
+        "severity": "medium",
+        "area": "coverage",
+        "detail": "The test case covers the positive path but does not include negative or edge cases as suggested by the test-design skill."
+      },
+      {
+        "severity": "low",
+        "area": "format",
+        "detail": "The test case steps are mostly atomic but could be improved for clarity and consistency in wording."
+      },
+      {
+        "severity": "low",
+        "area": "clarity",
+        "detail": "Some steps lack specific expected results or test data, which could make the test case harder to execute."
+      }
+    ],
+    "suggestions": [
+      "Review the test case against historic cases for more accurate grounding.",
+      "Consider adding negative and edge cases to improve coverage.",
+      "Refine step wording for better clarity and consistency.",
+      "Ensure each step has a clear expected result and includes relevant test data where applicable."
+    ],
+    "answer": "**Review: needs_revision (6/10)** \u26a0\ufe0f\n\n**Issues:**\n- [medium] (grounding) The test case includes steps that seem to be invented (e.g., 'User agree all the assumptions') rather than being grounded in retrieved historic test cases or the provided requirement.\n- [medium] (coverage) The test case covers the positive path but does not include negative or edge cases as suggested by the test-design skill.\n- [low] (format) The test case steps are mostly atomic but could be improved for clarity and consistency in wording.\n- [low] (clarity) Some steps lack specific expected results or test data, which could make the test case harder to execute.\n\n**Suggestions:**\n- Review the test case against historic cases for more accurate grounding.\n- Consider adding negative and edge cases to improve coverage.\n- Refine step wording for better clarity and consistency.\n- Ensure each step has a clear expected result and includes relevant test data where applicable.\n"
+  }
+}

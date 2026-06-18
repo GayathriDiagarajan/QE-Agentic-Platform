@@ -1,0 +1,19 @@
+{
+  "scenario": "4_fallback_out_of_scope",
+  "request": "Help me with this",
+  "content": "What's the weather today?",
+  "route": {
+    "intent": "unknown",
+    "domain": "other",
+    "rationale": "content is unrelated to software/testing",
+    "request": "Help me with this",
+    "content": "What's the weather today?"
+  },
+  "intent": "unknown",
+  "domain": "other",
+  "fallback": {
+    "agent": "fallback",
+    "answer": "I'm not able to help with weather-related inquiries as it's outside my scope. I can assist with analyzing or improving a requirement or user story, or designing test cases for a specific feature. Can you please provide a requirement, user story, or a feature you'd like to test?",
+    "refused": true
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "name": "12 - Worker: Reviewer",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-review",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c3000000-0000-0000-0000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-700, 0],
+      "webhookId": "agent-review",
+      "notes": "POST { requirement, domain, testCases:[...], skills:{...}, sessionId }. Returns verdict + issues. Supervisor loops designer->reviewer until approved or max tries."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const body = $('Webhook').first().json.body || {};\nconst skills = body.skills || {};\nconst domain = String(body.domain || '').toLowerCase();\nconst parts = [];\nif (skills.global) parts.push(skills.global);\nif (skills.test_design) parts.push(skills.test_design);\nif (domain && skills[domain]) parts.push(skills[domain]);\nconst skillsText = parts.join('\\n\\n---\\n\\n') || '(no skills supplied)';\nconst tcs = Array.isArray(body.testCases) ? body.testCases : [];\nconst tcText = tcs.map(tc => {\n  const steps = (tc.steps || []).map((s, i) => `  ${i + 1}. ${s.step} => ${s.expected}`).join('\\n');\n  return `### ${tc.testCaseId || ''}: ${tc.scenario || ''} [${tc.module || ''}/${tc.domain || ''}]\\n${steps}`;\n}).join('\\n\\n');\nreturn [{ json: { requirement: body.requirement || '', domain: body.domain || '', sessionId: body.sessionId || 'default', skillsText, testCasesText: tcText || '(none provided)', testCaseCount: tcs.length } }];"
+      },
+      "id": "c3000000-0000-0000-0000-000000000002",
+      "name": "Assemble Skills",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-480, 0]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Requirement: {{ $json.requirement }}\nDomain: {{ $json.domain }}\n\nTest cases to review ({{ $json.testCaseCount }}):\n{{ $json.testCasesText }}\n\nReturn the JSON verdict now.",
+        "options": {
+          "systemMessage": "=You are a QE Reviewer agent. Critique the provided test cases against the loaded skills (house-style template, required coverage, grounding, do/don'ts, no over-generation):\n\n{{ $json.skillsText }}\n\n=== OUTPUT CONTRACT ===\nThis is a single automated call. Do NOT converse. Return ONLY a JSON object: { \"verdict\": \"approved\" | \"needs_revision\", \"score\": <integer 1-10>, \"issues\": [ { \"severity\": \"high|medium|low\", \"area\": \"coverage|format|grounding|clarity|duplication\", \"detail\": \"...\" } ], \"suggestions\": [ \"...\" ] }. Approve ONLY if the cases meet the test-design skill: correct format, appropriate (not excessive) coverage, grounded (no invented elements), atomic and executable. No markdown, no code fences, no text before or after."
+        }
+      },
+      "id": "c3000000-0000-0000-0000-000000000003",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [-260, 0]
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "value": "Qwen/Qwen2.5-7B-Instruct", "mode": "list", "cachedResultName": "Qwen/Qwen2.5-7B-Instruct" },
+        "options": { "temperature": 0.2 }
+      },
+      "id": "c3000000-0000-0000-0000-000000000004",
+      "name": "Nebius Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [-320, 220],
+      "notes": "OpenAI credential with Base URL = Nebius."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const agent = $input.first().json;\nconst ctx = $('Assemble Skills').first().json;\nlet parsed = agent.output ?? agent.text ?? agent;\nif (typeof parsed === 'string') {\n  let s = parsed.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const a = s.indexOf('{'); const b = s.lastIndexOf('}');\n  if (a !== -1 && b !== -1) s = s.slice(a, b + 1);\n  try { parsed = JSON.parse(s); } catch (e) { parsed = { verdict: 'needs_revision', score: 0, issues: [], suggestions: [] }; }\n}\nconst verdict = parsed.verdict === 'approved' ? 'approved' : 'needs_revision';\nconst score = Number(parsed.score) || 0;\nconst pass = verdict === 'approved';\nconst issues = Array.isArray(parsed.issues) ? parsed.issues : [];\nconst suggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];\nlet md = `**Review: ${verdict} (${score}/10)** ${pass ? '\\u2705' : '\\u26a0\\ufe0f'}\\n\\n`;\nif (issues.length) md += '**Issues:**\\n' + issues.map(i => `- [${i.severity || '?'}] (${i.area || '?'}) ${i.detail || ''}`).join('\\n') + '\\n\\n';\nif (suggestions.length) md += '**Suggestions:**\\n' + suggestions.map(s => `- ${s}`).join('\\n') + '\\n';\nreturn [{ json: {\n  agent: 'reviewer',\n  verdict,\n  score,\n  pass,\n  issues,\n  suggestions,\n  answer: md\n} }];"
+      },
+      "id": "c3000000-0000-0000-0000-000000000005",
+      "name": "Format",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-40, 0]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ $json }}", "options": {} },
+      "id": "c3000000-0000-0000-0000-000000000006",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [180, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Assemble Skills", "type": "main", "index": 0 }]] },
+    "Assemble Skills": { "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]] },
+    "Nebius Chat Model": { "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "AI Agent": { "main": [[{ "node": "Format", "type": "main", "index": 0 }]] },
+    "Format": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

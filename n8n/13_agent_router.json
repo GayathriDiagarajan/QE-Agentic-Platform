@@ -1,0 +1,73 @@
+{
+  "name": "13 - Router (intent + domain)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "qe-route",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c4000000-0000-0000-0000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-620, 0],
+      "webhookId": "qe-route",
+      "notes": "POST { request, content, domain? }. Classifies what the QE system should do."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify this QE request.\n\nRequest: {{ $json.body.request }}\n\nContent / user story (if any):\n{{ $json.body.content }}\n\nReturn the JSON now.",
+        "options": {
+          "systemMessage": "You are the ROUTER for a QE agent system. You receive a 'request' (instruction) and 'content' (the requirement / user story / feature to test).\n\nSTEP 1 - scope, judged from the CONTENT: if the content is NOT a plausible software requirement, user story, or feature to test (e.g. chit-chat, a general/world question like the weather, or anything unrelated to software/testing) -> intent = 'unknown', REGARDLESS of what the instruction says. (If content is empty but the request itself names a feature to test, that is in-scope.)\n\nSTEP 2 - if in scope, pick intent from the instruction: 'analyze' = ONLY assess/score/improve the requirement; 'design' = ONLY create test cases; 'both' = analyze the requirement AND then design tests.\n\ndomain = testing domain inferred from the content/request: 'salesforce', 'manufacturing', or 'other'.\n\nReturn ONLY this JSON: {\"intent\":\"analyze|design|both|unknown\",\"domain\":\"salesforce|manufacturing|other\",\"rationale\":\"one short line\"}. No markdown, no code fences, no text before or after."
+        }
+      },
+      "id": "c4000000-0000-0000-0000-000000000002",
+      "name": "Router Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [-400, 0]
+    },
+    {
+      "parameters": {
+        "model": { "__rl": true, "value": "Qwen/Qwen2.5-7B-Instruct", "mode": "list", "cachedResultName": "Qwen/Qwen2.5-7B-Instruct" },
+        "options": { "temperature": 0 }
+      },
+      "id": "c4000000-0000-0000-0000-000000000003",
+      "name": "Nebius Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [-460, 220],
+      "notes": "OpenAI credential with Base URL = Nebius."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const agent = $input.first().json;\nlet p = agent.output ?? agent.text ?? agent;\nif (typeof p === 'string') {\n  let s = p.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const a = s.indexOf('{'); const b = s.lastIndexOf('}');\n  if (a !== -1 && b !== -1) s = s.slice(a, b + 1);\n  try { p = JSON.parse(s); } catch (e) { p = {}; }\n}\nconst body = $('Webhook').first().json.body || {};\nlet intent = String(p.intent || '').toLowerCase();\nif (!['analyze', 'design', 'both', 'unknown'].includes(intent)) intent = 'both';\nlet domain = String(p.domain || body.domain || '').toLowerCase();\nif (!['salesforce', 'manufacturing'].includes(domain)) domain = 'other';\nreturn [{ json: { intent, domain, rationale: p.rationale || '', request: body.request || '', content: body.content || '' } }];"
+      },
+      "id": "c4000000-0000-0000-0000-000000000004",
+      "name": "Format",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-180, 0]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ $json }}", "options": {} },
+      "id": "c4000000-0000-0000-0000-000000000005",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [40, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Router Agent", "type": "main", "index": 0 }]] },
+    "Nebius Chat Model": { "ai_languageModel": [[{ "node": "Router Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Router Agent": { "main": [[{ "node": "Format", "type": "main", "index": 0 }]] },
+    "Format": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

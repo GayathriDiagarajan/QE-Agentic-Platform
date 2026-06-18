@@ -1,0 +1,42 @@
+{
+  "scenario": "3_weak_requirement_analyze",
+  "request": "Analyze this user story",
+  "content": "As a user I want to create a lead.",
+  "route": {
+    "intent": "analyze",
+    "domain": "salesforce",
+    "rationale": "salesforce domain inferred from lead creation user story",
+    "request": "Analyze this user story",
+    "content": "As a user I want to create a lead."
+  },
+  "intent": "analyze",
+  "domain": "salesforce",
+  "analysis": {
+    "agent": "requirement_analyst",
+    "score": 2,
+    "pass": false,
+    "completenessGaps": [
+      "missing description",
+      "missing pre-conditions",
+      "missing acceptance criteria",
+      "missing fields involved",
+      "missing non-functional needs"
+    ],
+    "invest": {
+      "independent": "No hidden coupling is mentioned, but the story lacks detail",
+      "negotiable": "The story describes a need, but lacks flexibility in the solution",
+      "valuable": "Creating a lead has clear user/business value",
+      "estimable": "The story lacks enough detail to estimate the effort required",
+      "small": "The story seems small, but without more detail it's hard to tell",
+      "testable": "The story is not testable without more specific acceptance criteria"
+    },
+    "rewrittenStory": "As a sales user, I want to create a new lead with mandatory fields (First Name, Last Name, Company) from the Leads tab, so that I can track potential customers. The lead should be created successfully with a confirmation message 'Lead \"<name>\" was created.' and be visible in the leads list. The story assumes the user has the necessary permissions to create leads.",
+    "needsHumanApproval": true,
+    "answer": "**Requirement quality: 2/10** \u26a0\ufe0f needs improvement\n\nThe original story lacks detail, clarity, and specific acceptance criteria, making it hard to understand and test.\n\n**Gaps:**\n- missing description\n- missing pre-conditions\n- missing acceptance criteria\n- missing fields involved\n- missing non-functional needs\n\n**INVEST:**\n- **independent:** No hidden coupling is mentioned, but the story lacks detail\n- **negotiable:** The story describes a need, but lacks flexibility in the solution\n- **valuable:** Creating a lead has clear user/business value\n- **estimable:** The story lacks enough detail to estimate the effort required\n- **small:** The story seems small, but without more detail it's hard to tell\n- **testable:** The story is not testable without more specific acceptance criteria\n\n**Proposed rewrite (needs your approval):**\n\nAs a sales user, I want to create a new lead with mandatory fields (First Name, Last Name, Company) from the Leads tab, so that I can track potential customers. The lead should be created successfully with a confirmation message 'Lead \"<name>\" was created.' and be visible in the leads list. The story assumes the user has the necessary permissions to create leads.\n",
+    "skillsApplied": [
+      "global",
+      "requirement_analysis",
+      "salesforce"
+    ]
+  }
+}

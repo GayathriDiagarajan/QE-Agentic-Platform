@@ -1,0 +1,45 @@
+{
+  "name": "15 - MCP Server (QE tools)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "qe-mcp"
+      },
+      "id": "c6000000-0000-0000-0000-000000000001",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1,
+      "position": [-300, 0],
+      "notes": "Exposes QE tools over MCP. After publishing, copy this node's Production (SSE) URL for an MCP client (Claude Desktop / MCP Inspector)."
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the historic Salesforce/Insurance test-case knowledge base. Input a natural-language query describing a feature or scenario; returns the most relevant reranked historic test cases (hybrid dense+sparse retrieval).",
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/retrieve",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{ \"query\": \"{query}\", \"topK\": 6 }",
+        "placeholderDefinitions": {
+          "values": [
+            { "name": "query", "description": "The feature or scenario to find historic test cases for", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c6000000-0000-0000-0000-000000000002",
+      "name": "search_test_cases",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [-300, 220],
+      "notes": "MCP tool. Reuses the Week-2 hybrid retriever. The 'query' arg is provided by the MCP client/agent via $fromAI."
+    }
+  ],
+  "connections": {
+    "search_test_cases": {
+      "ai_tool": [[{ "node": "MCP Server Trigger", "type": "ai_tool", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
